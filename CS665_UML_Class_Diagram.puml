@@ -1,0 +1,130 @@
+@startuml CS665_UML_Class_Diagram
+title CS-665 Final Project - Computer Configuration Shop (UML Class Diagram)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 55
+skinparam defaultFontName "Arial"
+hide circle
+hide empty members
+
+' ============================================================
+' Observer pattern: PriceCatalog (Subject) -> PriceObserver
+' Customer implements PriceObserver; omitted from the diagram
+' to stay within the 8-class limit (see README).
+' ============================================================
+interface PriceObserver {
+  + update(partId: String, newPrice: double): void
+}
+
+class PriceCatalog {
+  - partPrices: Map<String, Double>
+  - subscriptions: List<Subscription>
+  + registerPart(partId: String, price: double): void
+  + getPrice(partId: String): double
+  + updatePrice(partId: String, newPrice: double): void
+  + subscribe(observer: PriceObserver, partId: String, targetPrice: double): void
+  + unsubscribe(observer: PriceObserver): void
+}
+
+' ============================================================
+' Factory Method pattern: ComputerFactory -> BudgetComputerFactory
+' Concrete factories assemble base configurations through Builder.
+' ============================================================
+abstract class ComputerFactory {
+  # priceCatalog: PriceCatalog
+  + createComputer(): Computer
+}
+
+class BudgetComputerFactory {
+  + createComputer(): Computer
+}
+
+' ============================================================
+' Builder pattern (new pattern, not covered in class):
+' step-by-step assembly + compatibility validation in build().
+' ============================================================
+class ComputerBuilder {
+  - priceCatalog: PriceCatalog
+  - lockedPrices: Map<String, Double>
+  - cpu: Cpu
+  - motherboard: Motherboard
+  - ram: Ram
+  - storage: Storage
+  - gpu: Gpu
+  - psuWattage: int
+  + withCpu(cpu: Cpu): ComputerBuilder
+  + withMotherboard(mb: Motherboard): ComputerBuilder
+  + withRam(ram: Ram): ComputerBuilder
+  + withStorage(storage: Storage): ComputerBuilder
+  + withGpu(gpu: Gpu): ComputerBuilder
+  + withPsu(wattage: int): ComputerBuilder
+  + build(): Computer
+}
+
+' ============================================================
+' Decorator pattern: Computer (Component + ConcreteComponent),
+' ComputerDecorator (abstract), OverclockUpgrade (ConcreteDecorator).
+' Aggregation (not composition): the wrapped Computer can exist
+' independently of the decorator.
+' ============================================================
+class Computer {
+  - cpu: Cpu
+  - motherboard: Motherboard
+  - ram: Ram
+  - storage: Storage
+  - gpu: Gpu
+  - psuWattage: int
+  - lockedPrices: Map<String, Double>
+  + getPrice(): double
+  + getDescription(): String
+  + getPowerDraw(): int
+  + getPsuWattage(): int
+}
+
+abstract class ComputerDecorator {
+  # wrapped: Computer
+  # ComputerDecorator(wrapped: Computer, extraPower: int)
+  + getPrice(): double
+  + getDescription(): String
+  + getPowerDraw(): int
+  + getPsuWattage(): int
+}
+
+class OverclockUpgrade {
+  {static} + EXTRA_POWER: int = 45
+  {static} + UPGRADE_PRICE: double = 120.0
+  + OverclockUpgrade(wrapped: Computer)
+  + getPrice(): double
+  + getDescription(): String
+  + getPowerDraw(): int
+}
+
+' ============================================================
+' Relationships
+' ============================================================
+BudgetComputerFactory --|> ComputerFactory
+OverclockUpgrade --|> ComputerDecorator
+ComputerDecorator --|> Computer : is-a
+ComputerDecorator o--> Computer : wrapped 1
+
+PriceCatalog o--> PriceObserver : observers 0..*
+
+ComputerFactory ..> ComputerBuilder : uses
+ComputerBuilder ..> PriceCatalog : reads prices
+ComputerBuilder ..> Computer : builds
+ComputerFactory ..> Computer : creates
+
+' ============================================================
+' Business-rule notes
+' ============================================================
+note right of OverclockUpgrade
+  Throws exception if the total power draw
+  exceeds the PSU wattage.
+end note
+
+note bottom of PriceObserver
+  Concrete observer: Customer (see README).
+end note
+
+@enduml
