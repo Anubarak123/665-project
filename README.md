@@ -192,7 +192,7 @@ decorator, observer.
 
 ## Build and run
 
-Requirements: Java 25 JDK and Maven 3.86 or newer. Check both tools:
+Requirements: Java 25 JDK and Maven 3.9 or newer. Check both tools:
 
 ```bash
 java -version
