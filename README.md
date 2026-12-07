@@ -2,7 +2,7 @@
 
 Name: Jiankai Wang
 Course: CS-665 Software Designs & Patterns
-Date: 12/08/2026
+Date: 12/06/2026
 
 ## Scenario
 
@@ -192,7 +192,7 @@ decorator, observer.
 
 ## Build and run
 
-Requirements: Java 25 JDK and Maven 3.9 or newer. Check both tools:
+Requirements: Java 25 JDK and Maven 3.86 or newer. Check both tools:
 
 ```bash
 java -version
